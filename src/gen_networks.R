@@ -26,7 +26,7 @@
 #   herbivore_types - character vector; crop labels for specialists,
 #                     "generalist" for generalists
 #   k             - generalist compounds per non-crop plant
-#   n_cross       - crop-specific compounds per non-crop plant
+#   n_cross       - crop-associated compounds per non-crop plant
 #   p_attract     - prob of +1 specialist response to focal compound
 #   p_repel       - prob of -1 specialist response to non-focal compounds
 #   p_gen_crop    - prob a crop produces each generalist compound

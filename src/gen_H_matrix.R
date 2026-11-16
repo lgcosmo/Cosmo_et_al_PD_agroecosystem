@@ -52,7 +52,7 @@ make_herbivore_labels <- function(herbivore_types) {
 #-----------------------------#
 
 # Build the herbivore x compound signed matrix. Entries are in
-# {-1, 0, +1}. Specialist identity is defined by which crop-specific
+# {-1, 0, +1}. Specialist identity is defined by which crop-associated
 # compound they track.
 #
 # Arguments:
@@ -78,7 +78,7 @@ generate_H_matrix <- function(herbivore_types, compound_classes,
   for (i in seq_len(n_herbivores)) {
     htype <- herbivore_types[i]
 
-    # Crop-specific compound responses
+    # Crop-associated compound responses
     for (crop_label in names(cc$crop_specific_idx)) {
       cidx <- cc$crop_specific_idx[crop_label]
 

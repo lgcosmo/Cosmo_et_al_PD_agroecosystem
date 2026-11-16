@@ -2,7 +2,7 @@
 #-figure_3_spatial_networks.R-----------------------------#
 #----------------------------------------------------------#
 #
-# Build Figure 3, which represents the analytical decomposition as
+# Build Figure 3, which represents the analytical partitioning as
 # plant-level networks. The figure has three layers:
 #
 #   a. The symmetrized relative spatial exposure network, G / V0_p,
@@ -53,7 +53,7 @@ L            <- landscape_size
 N_landscapes <- 30L
 
 # Panels a and b show the spatial filtering of one focal chemical
-# scenario. Panel c then adds the crop-specific-only scenario as a
+# scenario. Panel c then adds the crop-associated-only scenario as a
 # reference contrast for the realized contribution to crops.
 network_scenario_id <- "intermediate_richness_no_overlap"
 
@@ -64,9 +64,9 @@ panel_c_scenario_ids <- c(
 
 panel_c_scenario_labels <- c(
   intermediate_richness_no_overlap =
-    "Intermediate chemical richness (no overlap)",
+    "Intermediate richness with no overlap",
   crop_specific_full_overlap =
-    "Crop-specific compounds only"
+    "Crop-associated compounds only"
 )
 
 panel_c_scenarios <- select_chemistry_scenarios(
@@ -112,8 +112,8 @@ pal_effect <- c(
 )
 
 pal_scenarios <- c(
-  `Intermediate chemical richness (no overlap)` = "#1A1A1A",
-  `Crop-specific compounds only` = "#7B3294"
+  `Intermediate richness with no overlap` = "#1A1A1A",
+  `Crop-associated compounds only` = "#7B3294"
 )
 
 axis_title_size <- 16
@@ -201,8 +201,8 @@ normalize_spatial_matrix <- function(G) {
 }
 
 # Convert one example landscape into normalized tile coordinates. These
-# tiles restore the literal spatial arrangements behind panel a while
-# keeping the network coordinates on the same 0-1 scale used by panel b.
+# tiles draw the spatial arrangement behind panel a while keeping the
+# network coordinates on the same 0-1 scale used by panel b.
 #
 # Arguments:
 #   landscape   - L x L matrix of plant IDs
@@ -422,7 +422,7 @@ node_layout_data <- bind_rows(node_layouts)
 #-----------------------------#
 
 # Compute G from space alone, then compute M* - 1 and E from the
-# analytical pressure decomposition for every network x landscape
+# analytical pressure partitioning for every network x landscape
 # replicate. G is averaged over landscapes, while M* - 1 and crop
 # contributions retain network-level replication before summarising.
 network_edges <- list()
@@ -739,9 +739,7 @@ plot_spatial_network_panel <- function(arrangement,
   }
 
   # Nodes are drawn as colour-only plant markers. The small dark halo
-  # keeps the white rim visible on the white network row, while the
-  # white stroke preserves the clean node style from the conceptual
-  # reference figure.
+  # keeps the white rim visible on the white network row.
   p <- p +
     geom_point(
       data=panel_nodes,
@@ -774,8 +772,9 @@ plot_spatial_network_panel <- function(arrangement,
     ) +
     theme_void(base_size=12) +
     theme(
-      plot.title=element_text(face="bold", size=13.2,
-                              hjust=0.5, lineheight=0.92),
+      plot.title=element_text(face="bold", size=14.6,
+                              hjust=0.5, lineheight=0.92,
+                              margin=margin(b=7)),
       plot.tag=element_text(face="bold", size=22),
       plot.tag.position=c(0.01, 0.99),
       panel.border=if (show_background) {
@@ -904,8 +903,8 @@ plot_crop_contribution_panel <- function(arrangement,
     ) +
     theme_pubr(base_size=14) +
     theme(
-      plot.tag=element_text(face="bold", size=20),
-      plot.tag.position=c(0.30, 0.94),
+      plot.tag=element_text(face="bold", size=22),
+      plot.tag.position=c(0.01, 1.12),
       axis.title.y=if (show_y_axis) {
         element_text(size=axis_title_size,
                      margin=margin(0, 8, 0, 0))
@@ -948,22 +947,22 @@ p4.3 <- wrap_plots(p4.3_panels, nrow=1)
 # A compact legend strip spells out only the visual grammar needed to
 # read panel c and the node colours.
 legend_crop_nodes <- data.frame(
-  x = c(0.275, 0.300, 0.325),
-  y = 0.62,
+  x = c(0.285, 0.302, 0.322),
+  y = 0.70,
   plant = factor(plant_axis_levels[crop_ids], levels=plant_axis_levels),
   stringsAsFactors=FALSE
 )
 
 legend_noncrop_nodes <- data.frame(
-  x = c(0.275, 0.300, 0.325),
-  y = 0.30,
+  x = c(0.285, 0.302, 0.322),
+  y = 0.31,
   plant = factor(plant_axis_levels[noncrop_ids], levels=plant_axis_levels),
   stringsAsFactors=FALSE
 )
 
 legend_scenarios <- data.frame(
-  x = c(0.610, 0.610),
-  y = c(0.62, 0.30),
+  x = c(0.749, 0.749),
+  y = c(0.67, 0.29),
   scenario_label = factor(
     unname(panel_c_scenario_labels[panel_c_scenario_ids]),
     levels=unname(panel_c_scenario_labels[panel_c_scenario_ids])
@@ -975,13 +974,13 @@ legend_scenarios <- data.frame(
 p4.legend <- ggplot() +
   annotate(
     "text",
-    x=0.250,
-    y=0.62,
+    x=0.272,
+    y=0.70,
     label="Crop species:",
     hjust=1,
     vjust=0.5,
     fontface="bold",
-    size=4.2
+    size=5.0
   ) +
   geom_point(
     data=legend_crop_nodes,
@@ -1001,13 +1000,13 @@ p4.legend <- ggplot() +
   ) +
   annotate(
     "text",
-    x=0.250,
-    y=0.30,
+    x=0.272,
+    y=0.31,
     label="Non-crop species:",
     hjust=1,
     vjust=0.5,
     fontface="bold",
-    size=4.2
+    size=5.0
   ) +
   geom_point(
     data=legend_noncrop_nodes,
@@ -1027,13 +1026,13 @@ p4.legend <- ggplot() +
   ) +
   annotate(
     "text",
-    x=0.570,
-    y=0.46,
+    x=0.735,
+    y=0.49,
     label="Phytochemical diversity scenario:",
     hjust=1,
     vjust=0.5,
     fontface="bold",
-    size=4.2
+    size=5.0
   ) +
   geom_point(
     data=legend_scenarios,
@@ -1042,11 +1041,11 @@ p4.legend <- ggplot() +
   ) +
   geom_text(
     data=legend_scenarios,
-    aes(x=x + 0.020, y=y, label=label),
+    aes(x=x + 0.013, y=y, label=label),
     hjust=0,
     vjust=0.5,
     lineheight=0.86,
-    size=4.1
+    size=4.4
   ) +
   scale_fill_manual(values=pal_plants, guide="none") +
   scale_color_manual(values=pal_scenarios, guide="none") +
@@ -1083,7 +1082,7 @@ ggsave(
   plot=fig4,
   width=13.8,
   height=11.25,
-  dpi=300
+  dpi=600
 )
 
 cat("Figure 3 saved to figures/figure_3_spatial_networks.pdf\n")

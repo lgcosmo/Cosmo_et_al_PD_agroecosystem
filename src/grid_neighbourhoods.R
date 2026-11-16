@@ -5,7 +5,7 @@
 # Shared helpers for indexing the square landscape grid and listing
 # the valid local movement destinations from every cell. The same
 # neighborhood rule is used by the numerical Markov-chain dynamics
-# and by the analytical spatial decomposition.
+# and by the analytical spatial partitioning.
 #
 # Input  : square-grid dimensions
 # Output : site-ID helpers and local neighborhood lists

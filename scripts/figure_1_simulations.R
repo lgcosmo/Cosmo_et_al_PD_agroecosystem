@@ -37,9 +37,9 @@ visit_summary <- readRDS(
 )
 
 # These focal contrasts define the left-to-right narrative on the
-# x-axis: crop-specific compounds first, then the phytochemical
+# x-axis: crop-associated compounds first, then the phytochemical
 # richness contrast within high and no crop-non-crop chemical overlap.
-# Here n_cross is the number of crop-specific compounds carried by
+# Here n_cross is the number of crop-associated compounds carried by
 # non-crop plants.
 focal_scenarios <- data.frame(
   scenario_id = c(
@@ -52,11 +52,11 @@ focal_scenarios <- data.frame(
   k = c(0L, 4L, 4L, 6L, 6L),
   n_cross = c(3L, 3L, 0L, 3L, 0L),
   scenario_label = c(
-    "Crop-specific\ncompounds only",
-    "Intermediate\nchemical richness\nHigh overlap",
-    "Intermediate\nchemical richness\nNo overlap",
-    "High chemical\nrichness\nHigh overlap",
-    "High chemical\nrichness\nNo overlap"
+    "Crop-associated\ncompounds only",
+    "Intermediate\nrichness\nFull overlap",
+    "Intermediate\nrichness\nNo overlap",
+    "High\nrichness\nFull overlap",
+    "High\nrichness\nNo overlap"
   ),
   stringsAsFactors=FALSE
 )
@@ -93,9 +93,9 @@ scenario_text_size <- 12.5
 
 required_columns <- c(
   "relative_visit_crop_mean",
-  "relative_visit_crop_sd",
+  "relative_visit_crop_se",
   "relative_visit_noncrop_mean",
-  "relative_visit_noncrop_sd"
+  "relative_visit_noncrop_se"
 )
 
 if (!all(required_columns %in% names(visit_summary)))
@@ -120,6 +120,9 @@ visit_focal <- visit_summary |>
 if (length(unique(visit_focal$scenario_label)) != nrow(focal_scenarios))
   stop("Not all focal chemistry scenarios were found in visit_summary.rds.")
 
+# The standard errors use the network replicate as the unit of
+# replication. They are computed across networks, after each network is
+# averaged across its herbivores and landscape replicates.
 visit_plot_data <- bind_rows(
   visit_focal |>
     transmute(
@@ -127,8 +130,7 @@ visit_plot_data <- bind_rows(
       arrangement,
       plant_category = "crop",
       mean = relative_visit_crop_mean,
-      sd = relative_visit_crop_sd,
-      n_replicates
+      se = relative_visit_crop_se
     ),
   visit_focal |>
     transmute(
@@ -136,12 +138,10 @@ visit_plot_data <- bind_rows(
       arrangement,
       plant_category = "non-crop",
       mean = relative_visit_noncrop_mean,
-      sd = relative_visit_noncrop_sd,
-      n_replicates
+      se = relative_visit_noncrop_se
     )
 ) |>
   mutate(
-    se = sd / sqrt(n_replicates),
     scenario_x = as.numeric(scenario_label),
     plant_category = factor(
       category_labels[plant_category],
@@ -217,17 +217,10 @@ arrangement_label_y <- visit_y_upper - 0.08 * visit_y_span
 
 plot_visit_panel <- function(arrangement_name,
                              show_y_text=TRUE,
-                             show_y_title=FALSE,
                              show_x_text=TRUE) {
 
   panel_data <- visit_plot_data |>
     filter(arrangement == arrangement_name)
-
-  y_axis_label <- if (show_y_title) {
-    "Relative herbivore pressure"
-  } else {
-    NULL
-  }
 
   p <- ggplot(
     panel_data,
@@ -246,7 +239,9 @@ plot_visit_panel <- function(arrangement_name,
     ) +
     geom_hline(yintercept=1, linetype="dashed", linewidth=0.35,
                color="grey55") +
-    geom_line(linewidth=0.95, position=position_dodge(width=0.25)) +
+    geom_errorbar(aes(ymin=mean - se, ymax=mean + se),
+                  width=0.12, linewidth=0.45,
+                  position=position_dodge(width=0.25)) +
     geom_point(size=3.1, position=position_dodge(width=0.25)) +
     scale_x_continuous(
       breaks=scenario_breaks,
@@ -254,10 +249,11 @@ plot_visit_panel <- function(arrangement_name,
       limits=c(0.65, length(scenario_breaks) + 0.35),
       expand=expansion(mult=c(0, 0))
     ) +
+    scale_y_continuous(breaks=seq(0.75, 1.5, 0.25)) +
     scale_color_manual(values=plant_cols, name=NULL) +
     coord_cartesian(ylim=c(visit_y_lower, visit_y_upper), clip="off") +
     xlab(NULL) +
-    ylab(y_axis_label) +
+    ylab(NULL) +
     theme_pubr(base_size=16) +
     theme(
       legend.position="top",
@@ -279,14 +275,13 @@ plot_visit_panel <- function(arrangement_name,
       axis.line.x=if (show_x_text) element_line() else element_blank(),
       axis.line.y=if (show_y_text) element_line() else element_blank(),
       panel.grid.minor=element_blank(),
-      plot.margin=margin(10, 10, 10,
-                         if (show_y_title) 28 else 10)
+      plot.margin=margin(8, 10, 8, 18)
     )
 
   p <- p + inset_element(
     plot_layout_inset(arrangement_name),
     left=0.335,
-    bottom=0.555,
+    bottom=0.585,
     right=0.745,
     top=1.015,
     align_to="panel",
@@ -300,16 +295,23 @@ panel_plots <- lapply(seq_along(arrangement_levels), function(i) {
   plot_visit_panel(
     arrangement_name=arrangement_levels[i],
     show_y_text=i %% 2 == 1,
-    show_y_title=i == 3,
     show_x_text=i > 4
   )
 })
 
-fig <- wrap_plots(panel_plots, ncol=2, guides="collect") &
-  theme(
-    legend.position="top",
-    plot.margin=margin(8, 10, 8, 18)
-  )
+fig_panels <- wrap_plots(panel_plots, ncol=2, guides="collect") &
+  theme(legend.position="top")
+
+# The y-axis title is shared by all panels, so it is drawn once beside
+# them, at the height of the middle row.
+y_axis_title <- wrap_elements(full=grid::textGrob(
+  "Relative herbivore pressure",
+  y=grid::unit(0.55, "npc"),
+  rot=90,
+  gp=grid::gpar(fontsize=axis_title_size)
+))
+
+fig <- wrap_plots(y_axis_title, fig_panels, widths=c(0.035, 1))
 
 ggsave(
   filename=here("figures", "figure_1_simulations.pdf"),
@@ -324,7 +326,7 @@ ggsave(
   plot=fig,
   width=10.5,
   height=9.1,
-  dpi=300
+  dpi=600
 )
 
 cat("Figure 1 saved to figures/figure_1_simulations.pdf\n")

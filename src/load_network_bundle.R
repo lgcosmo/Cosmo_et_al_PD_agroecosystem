@@ -2,14 +2,11 @@
 #-load_network_bundle.R-----------------------------------#
 #----------------------------------------------------------#
 #
-# Retrieve network bundles used by the project analyses. The current
-# manuscript figures should use the network sets saved by the spatial
-# simulation script, because those are the exact plant-herbivore
-# networks used to generate the spatial herbivore-pressure outputs.
+# Retrieve the network sets saved by the spatial simulation script.
+# These are the exact plant-herbivore networks used to generate the
+# spatial herbivore-pressure outputs.
 #
 # Input  : chemistry coordinates (k, n_cross, herbivore_scenario)
-#          and, for legacy analyses, an already loaded
-#          network_matrices list
 # Output : one network bundle containing C, H, and S matrices
 
 
@@ -139,39 +136,4 @@ load_spatial_network_bundles <- function(scenario_table,
     names(bundles) <- scenario_table$scenario_id
 
   return(bundles)
-}
-
-
-#-----------------------------#
-#-Legacy bundle lookup--------#
-#-----------------------------#
-
-# Find the unique network bundle matching one chemistry scenario from
-# the independently generated outputs/network_matrices.rds object.
-# Retained for backwards compatibility with exploratory scripts, but
-# manuscript figures should prefer load_spatial_network_bundle().
-#
-# Arguments:
-#   network_matrices   - list of network bundles from
-#                        network_matrices.rds
-#   k                  - integer, number of generalist compounds
-#   n_cross            - integer, number of cross compounds
-#   herbivore_scenario - character, one of "specialists_only",
-#                        "generalist_only", or "mixed"
-#
-# Returns the single matching list element from network_matrices.
-get_matrix_bundle <- function(network_matrices, k, n_cross,
-                              herbivore_scenario="mixed") {
-
-  idx <- which(vapply(network_matrices, function(x) {
-    identical(as.integer(x$k), as.integer(k)) &&
-      identical(as.integer(x$n_cross), as.integer(n_cross)) &&
-      identical(x$herbivore_scenario, herbivore_scenario)
-  }, logical(1)))
-
-  if (length(idx) != 1L)
-    stop("Could not uniquely identify the ", herbivore_scenario,
-         " network bundle for k=", k, ", n_cross=", n_cross, ".")
-
-  return(network_matrices[[idx]])
 }

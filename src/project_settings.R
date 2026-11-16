@@ -2,7 +2,7 @@
 #-project_settings.R---------------------------------------#
 #----------------------------------------------------------#
 #
-# Shared biological and simulation settings used across the active
+# Shared biological and simulation settings used across the
 # analysis scripts. These objects describe the project-wide defaults
 # that should remain consistent between simulations, validation, and
 # downstream figures.
@@ -16,7 +16,7 @@
 #-Community definition--------#
 #-----------------------------#
 
-# The active model uses three crop plants, one companion plant, and
+# The model uses three crop plants, one companion plant, and
 # two spontaneous plants throughout all analyses.
 plant_roles <- c(
   "crop", "crop", "crop",
@@ -46,7 +46,7 @@ herbivore_scenarios <- list(
 #-Spatial design--------------#
 #-----------------------------#
 
-# Structured spatial arrangements are currently defined for one
+# Structured spatial arrangements are defined for one
 # landscape side length and reused across simulation scripts.
 landscape_size <- 20L
 
@@ -80,7 +80,7 @@ chemistry_scenarios <- data.frame(
   k = c(0L, 4L, 4L, 6L, 6L),
   n_cross = c(3L, 3L, 0L, 3L, 0L),
   scenario_name = c(
-    "Crop-specific compounds only, full chemical overlap",
+    "Crop-associated compounds only, full chemical overlap",
     "Intermediate chemical richness, high chemical overlap",
     "Intermediate chemical richness, no chemical overlap",
     "High chemical richness, high chemical overlap",

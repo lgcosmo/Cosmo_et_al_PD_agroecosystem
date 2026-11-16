@@ -54,9 +54,9 @@ selected_scenario_labels <- data.frame(
                   "intermediate_richness_no_overlap",
                   "high_richness_no_overlap"),
   scenario_label = c(
-    "Crop-specific\ncompounds only",
-    "Intermediate chemical richness\nwith no overlap",
-    "High chemical richness\nwith no overlap"
+    "Crop-associated\ncompounds only",
+    "Intermediate richness\nwith no overlap",
+    "High richness\nwith no overlap"
   ),
   stringsAsFactors=FALSE
 )
@@ -70,12 +70,12 @@ selected_scenarios <- select_chemistry_scenarios(
 scenario_levels <- selected_scenarios$scenario_label
 
 scenario_axis_labels <- c(
-  "Crop-specific\ncompounds only" =
-    "Crop-specific\ncompounds\nonly",
-  "Intermediate chemical richness\nwith no overlap" =
-    "Intermediate\nchemical richness\nwith no\noverlap",
-  "High chemical richness\nwith no overlap" =
-    "High chemical\nrichness\nwith no\noverlap"
+  "Crop-associated\ncompounds only" =
+    "Crop-associated\ncompounds\nonly",
+  "Intermediate richness\nwith no overlap" =
+    "Intermediate\nrichness with\nno overlap",
+  "High richness\nwith no overlap" =
+    "High\nrichness with\nno overlap"
 )
 
 edge_cols <- c(
@@ -540,10 +540,9 @@ plot_scenario_label <- function(label) {
       x=0.5,
       y=0.5,
       label=label,
-      fontface="bold",
       hjust=0.5,
       vjust=0.5,
-      size=4.4,
+      size=5.0,
       lineheight=0.95
     ) +
     xlim(0, 1) +
@@ -755,7 +754,7 @@ p3.3 <- ggplot(
     legend.text=element_text(size=11.5),
     legend.key.width=grid::unit(0.70, "cm"),
     legend.margin=margin(0, 0, 0, 0),
-    legend.box.margin=margin(0, 0, -6, 0),
+    legend.box.margin=margin(0, 0, -20, 0),
     panel.grid.minor=element_blank(),
     plot.margin=margin(8, 10, 12, 18)
   )
@@ -806,7 +805,7 @@ ggsave(
   plot=fig3,
   width=12.2,
   height=8.8,
-  dpi=300
+  dpi=600
 )
 
 cat("Figure 2 saved to figures/figure_2_networks.pdf\n")

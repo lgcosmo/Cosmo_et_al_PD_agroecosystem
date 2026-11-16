@@ -2,7 +2,7 @@
 #-analytical_spatial_predictions.R-------------------------#
 #----------------------------------------------------------#
 #
-# Helper functions for testing the analytical decomposition of
+# Helper functions for testing the analytical partitioning of
 # herbivore pressure implied by the local movement rule. The functions
 # follow the plant indirect effects notation used in the Methods:
 #
@@ -20,7 +20,7 @@
 # Outputs:
 #   - cell-level analytical herbivore-pressure components
 #   - spatial plant x plant exposure matrix G
-#   - plant-level pressure decompositions built from W = exp(S)
+#   - plant-level pressure partitioning built from W = exp(S)
 #   - plant x plant indirect-effect terms after herbivore-specific
 #     normalization
 #
@@ -250,7 +250,7 @@ predict_plant_pressure <- function(landscape, S, neutral_cells,
 #-Network + spatial effects--#
 #----------------------------#
 
-# Decompose mean plant-level herbivore pressure into the
+# Partition mean plant-level herbivore pressure into the
 # spatial baseline and the contribution of each neighboring plant
 # species through plant indirect effects:
 #
@@ -293,34 +293,4 @@ compute_realized_indirect_effects <- function(plant_prediction) {
     excess_visit = excess_visit,
     relative_plant_visit = relative_plant_visit
   ))
-}
-
-# Alias retained for scripts that still request E through the earlier
-# helper name.
-compute_pairwise_excess_terms <- function(plant_prediction) {
-  compute_realized_indirect_effects(plant_prediction)
-}
-
-# Alias retained for scripts that still call the cell-level helper by
-# the earlier visitation name.
-predict_cell_visitation <- function(landscape, suitability,
-                                    neutral_cells, neighbourhoods) {
-  predict_cell_pressure(
-    landscape      = landscape,
-    suitability    = suitability,
-    neutral_cells  = neutral_cells,
-    neighbourhoods = neighbourhoods
-  )
-}
-
-# Alias retained for scripts that still call the plant-level helper by
-# the earlier visitation name.
-predict_plant_visitation <- function(landscape, S, neutral_cells,
-                                     neighbourhoods) {
-  predict_plant_pressure(
-    landscape      = landscape,
-    S              = S,
-    neutral_cells  = neutral_cells,
-    neighbourhoods = neighbourhoods
-  )
 }

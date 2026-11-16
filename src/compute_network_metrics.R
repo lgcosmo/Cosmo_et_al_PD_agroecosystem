@@ -40,12 +40,6 @@ compute_herbivore_preference_network <- function(S) {
   return(P)
 }
 
-# Alias retained for scripts that still request P through the earlier
-# helper name.
-compute_choice_probability_network <- function(S) {
-  compute_herbivore_preference_network(S)
-}
-
 
 #-----------------------------#
 #-Plant indirect effects------#
@@ -71,18 +65,6 @@ compute_plant_indirect_effects_matrix <- function(P) {
   return(R)
 }
 
-# Alias retained for scripts that still request R through this helper
-# name.
-compute_choice_reinforcement_matrix <- function(P) {
-  compute_plant_indirect_effects_matrix(P)
-}
-
-# Alias retained for scripts that still request R through this helper
-# name.
-compute_relative_plant_projection <- function(P) {
-  compute_plant_indirect_effects_matrix(P)
-}
-
 
 #-----------------------------#
 #-Crop-level summaries--------#
@@ -105,11 +87,6 @@ compute_total_crop_preference <- function(P, plant_roles) {
   )
 
   return(total_crop_preference)
-}
-
-# Alias retained for scripts that still use the previous helper name.
-compute_total_crop_choice_probability <- function(P, plant_roles) {
-  compute_total_crop_preference(P, plant_roles)
 }
 
 # Mean between-species crop-crop plant indirect effect in R, expressed
@@ -139,11 +116,6 @@ compute_mean_crop_crop_indirect_effect <- function(P, plant_roles) {
   )
 
   return(mean_crop_crop_indirect_effect)
-}
-
-# Alias retained for scripts that still use the previous helper name.
-compute_crop_crop_reinforcement <- function(P, plant_roles) {
-  compute_mean_crop_crop_indirect_effect(P, plant_roles)
 }
 
 # Mean crop self-effect in R, expressed relative to uniform herbivore

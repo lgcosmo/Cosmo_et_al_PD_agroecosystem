@@ -9,9 +9,9 @@
 # suitability of the plant occupying destination cell j.
 #
 # These transition matrices are the numerical counterpart of the
-# movement rule used in the analytical decomposition. They determine
+# movement rule used in the analytical partitioning. They determine
 # the stationary herbivore pressure on cells before any plant-level
-# summaries or indirect-effect decompositions are computed.
+# summaries or indirect-effect terms are computed.
 #
 # Requires: get_local_neighbourhoods() from grid_neighbourhoods.R.
 

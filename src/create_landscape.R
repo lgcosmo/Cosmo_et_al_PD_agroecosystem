@@ -9,10 +9,9 @@
 # intercropped crop strips, diversified borders, and diversified
 # alleys.
 #
-# Note on naming: the arrangement identifiers and internal variables
-# use "streets" (e.g. blocks_diversified_streets, street_cols) for what
-# the manuscript and figures call diversified "alleys". The identifiers
-# are kept as-is because they appear in saved output filenames.
+# The arrangement identifiers and internal variables use "streets"
+# (e.g. blocks_diversified_streets, street_cols) for what the
+# manuscript and figures call diversified "alleys".
 #
 # Crop identities are randomised across blocks or crop-sequence
 # phases so uneven geometries do not systematically favour one crop

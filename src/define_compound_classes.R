@@ -3,12 +3,12 @@
 #----------------------------------------------------------#
 #
 # Partitions the compound pool into two biologically motivated
-# classes: crop-specific compounds and generalist compounds.
+# classes: crop-associated compounds and generalist compounds.
 # Used by gen_C_matrix.R and gen_H_matrix.R to assign compound
 # profiles to plants and herbivore responses, respectively.
 #
 # Compound index layout:
-#   1 ... n_crops         : crop-specific compounds
+#   1 ... n_crops         : crop-associated compounds
 #   n_crops+1 ... n_total : generalist compounds
 
 # Null-coalescing operator
@@ -20,7 +20,7 @@
 #-----------------------------#
 
 # Define the compound class structure from a vector of plant roles.
-# Each crop plant owns one unique crop-specific compound. Non-crop
+# Each crop plant owns one unique crop-associated compound. Non-crop
 # plants can draw from this pool (controlled by n_cross in
 # gen_C_matrix.R).
 #

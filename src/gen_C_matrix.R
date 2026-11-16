@@ -9,11 +9,11 @@
 # Assignment rules:
 #   Crop plants:
 #     - Own specific compound: always present
-#     - Other crop-specific compounds: absent
+#     - Other crop-associated compounds: absent
 #     - Generalist compounds: each produced with probability p_gen_crop
 #
 #   Non-crop plants (companion, spontaneous):
-#     - Crop-specific compounds: draw n_cross uniformly from the pool
+#     - Crop-associated compounds: draw n_cross uniformly from the pool
 #     - Generalist compounds: draw k uniformly from the generalist pool
 #
 # Stochasticity enters through Bernoulli draws for crop generalists
@@ -45,7 +45,7 @@ make_compound_labels <- function(cc) {
 #   plant_roles      - character vector of plant roles
 #   compound_classes - output of define_compound_classes()
 #   k                - generalist compounds per non-crop plant (0 to n_generalist)
-#   n_cross          - crop-specific compounds per non-crop plant (0 to n_crops)
+#   n_cross          - crop-associated compounds per non-crop plant (0 to n_crops)
 #   p_gen_crop       - probability a crop produces each generalist compound
 #
 # Returns a binary integer matrix of dimensions n_plants x n_total.
@@ -58,7 +58,7 @@ generate_C_matrix <- function(plant_roles, compound_classes,
   if (k > cc$n_generalist)
     stop("k (", k, ") exceeds the generalist pool size (", cc$n_generalist, ").")
   if (n_cross > cc$n_crops)
-    stop("n_cross (", n_cross, ") exceeds the number of crop-specific ",
+    stop("n_cross (", n_cross, ") exceeds the number of crop-associated ",
          "compounds (", cc$n_crops, ").")
 
   n_plants <- length(plant_roles)
@@ -81,7 +81,7 @@ generate_C_matrix <- function(plant_roles, compound_classes,
         C[i, g] <- as.integer(runif(1L) < p_gen_crop)
 
     } else {
-      # Draw n_cross crop-specific compounds uniformly
+      # Draw n_cross crop-associated compounds uniformly
       if (n_cross > 0L)
         C[i, sample(cc$crop_specific_idx, n_cross, replace=FALSE)] <- 1L
 

@@ -293,7 +293,7 @@ saveRDS(
        "analytical_prediction_validation.rds")
 )
 
-cat("Indirect-effect decomposition validation complete.\n")
+cat("Indirect-effect partitioning validation complete.\n")
 cat("  Scenario tested: k=", k_test,
     ", n_cross=", n_cross_test,
     ", herbivore_scenario=mixed\n", sep="")

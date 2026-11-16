@@ -144,8 +144,7 @@ run_arrangement <- function(k, n_cross, herbivore_scenario, arrangement,
 
   # Each landscape replicate contains a fresh spatial realization.
   # Structured arrangements randomize crop identities across blocks
-  # or crop-sequence phases inside generate_landscape(); there is no
-  # additional relabelling loop in this workflow.
+  # or crop-sequence phases inside generate_landscape().
   replicate_results <- lapply(seq_along(landscapes), function(l_idx) {
     run_landscape_replicate(
       landscape              = landscapes[[l_idx]],

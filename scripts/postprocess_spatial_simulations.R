@@ -71,7 +71,7 @@ normalise_visitation <- function(results_df) {
   return(results_df)
 }
 
-# Species-level herbivore-pressure summary retained for later analyses
+# Species-level herbivore-pressure summary for analyses
 # that need plant identities rather than crop/non-crop categories.
 # These means describe realized herbivore pressure on each plant species
 # after plant chemistry and spatial arrangement have both acted.
@@ -97,7 +97,8 @@ summarise_per_plant <- function(results_df) {
 # contribution to crop and non-crop herbivore pressure.
 summarise_visit_categories <- function(results_df) {
 
-  visit_summary <- results_df |>
+  # One row per landscape x network x herbivore run
+  visit_runs <- results_df |>
     left_join(
       neutral_cells |> select(site_id, neutral_cell_visit),
       by="site_id"
@@ -129,7 +130,9 @@ summarise_visit_categories <- function(results_df) {
       visit_freq_noncrop = ltvf_noncrop / ltvf_total,
       relative_visit_crop = visit_freq_crop / neutral_crop,
       relative_visit_noncrop = visit_freq_noncrop / neutral_noncrop
-    ) |>
+    )
+
+  visit_summary <- visit_runs |>
     group_by(k, n_cross, herbivore_scenario, arrangement) |>
     summarise(
       visit_freq_crop_mean = mean(visit_freq_crop, na.rm=TRUE),
@@ -144,6 +147,34 @@ summarise_visit_categories <- function(results_df) {
       relative_visit_noncrop_sd = sd(relative_visit_noncrop, na.rm=TRUE),
       n_replicates = n(),
       .groups="drop"
+    )
+
+  # Standard errors use the network replicate as the unit of
+  # replication. Herbivores belong to a network and the same landscape
+  # replicates are used with every network, so each network is first
+  # averaged across its herbivores and landscapes. The standard error is
+  # then computed across networks.
+  network_summary <- visit_runs |>
+    group_by(k, n_cross, herbivore_scenario, arrangement, network_id) |>
+    summarise(
+      relative_visit_crop = mean(relative_visit_crop, na.rm=TRUE),
+      relative_visit_noncrop = mean(relative_visit_noncrop, na.rm=TRUE),
+      .groups="drop"
+    ) |>
+    group_by(k, n_cross, herbivore_scenario, arrangement) |>
+    summarise(
+      relative_visit_crop_se =
+        sd(relative_visit_crop, na.rm=TRUE) / sqrt(n()),
+      relative_visit_noncrop_se =
+        sd(relative_visit_noncrop, na.rm=TRUE) / sqrt(n()),
+      n_networks = n(),
+      .groups="drop"
+    )
+
+  visit_summary <- visit_summary |>
+    left_join(
+      network_summary,
+      by=c("k", "n_cross", "herbivore_scenario", "arrangement")
     )
 
   return(visit_summary)
