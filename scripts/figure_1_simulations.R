@@ -311,13 +311,27 @@ y_axis_title <- wrap_elements(full=grid::textGrob(
   gp=grid::gpar(fontsize=axis_title_size)
 ))
 
-fig <- wrap_plots(y_axis_title, fig_panels, widths=c(0.035, 1))
+# The x-axis title is also shared by all panels, so it is drawn once
+# below them, centred on the plotting area of the two columns.
+x_axis_title <- wrap_elements(full=grid::textGrob(
+  "Phytochemical diversity scenario",
+  x=grid::unit(0.53, "npc"),
+  gp=grid::gpar(fontsize=axis_title_size)
+))
+
+fig <- wrap_plots(
+  y_axis_title, fig_panels,
+  plot_spacer(), x_axis_title,
+  ncol=2,
+  widths=c(0.035, 1),
+  heights=c(1, 0.035)
+)
 
 ggsave(
   filename=here("figures", "figure_1_simulations.pdf"),
   plot=fig,
   width=10.5,
-  height=9.1,
+  height=9.4,
   device=cairo_pdf
 )
 
@@ -325,7 +339,7 @@ ggsave(
   filename=here("figures", "figure_1_simulations.png"),
   plot=fig,
   width=10.5,
-  height=9.1,
+  height=9.4,
   dpi=600
 )
 
